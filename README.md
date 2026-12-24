@@ -93,3 +93,24 @@ Les tests utilisent une base séparée, définie par `DATABASE_URL`. Ils vérifi
 - Pas de modélisation du stockage ni de suivi des objectifs de réduction.
 - Pas d'authentification.
 - Seuils fixes, à ajuster selon les équipements.
+
+## Lancer avec Docker
+
+Prérequis : Docker Desktop.
+
+```bash
+docker compose up --build
+```
+
+Trois conteneurs démarrent : PostgreSQL (`db`), l'API FastAPI (`backend`) et l'interface (`frontend`).
+
+1. Ouvrez http://localhost:8080.
+2. Créez votre compte une fois, dans un autre terminal :
+
+```bash
+docker compose exec backend python creer_utilisateur.py votre@email.com "Votre Nom" "votre_mot_de_passe"
+```
+
+Pour arrêter : `docker compose down`. Pour effacer aussi la base : `docker compose down -v`.
+
+L'assistant utilise Ollama s'il tourne sur la machine hôte (port 11434). Sinon il répond par règles.

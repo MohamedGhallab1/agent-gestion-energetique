@@ -1,0 +1,42 @@
+# Lance tout le projet : base PostgreSQL, API FastAPI et interface web.
+# Commande : docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: energypilot
+      POSTGRES_PASSWORD: energypilot
+      POSTGRES_DB: energypilot
+    volumes:
+      - donnees_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U energypilot -d energypilot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://energypilot:energypilot@db:5432/energypilot
+      # Ollama tourne sur la machine hôte (optionnel). Sans lui, l'assistant répond par règles.
+      OLLAMA_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  donnees_pg:
